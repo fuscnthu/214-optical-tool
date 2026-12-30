@@ -90,6 +90,20 @@ python scripts/band_analysis.py --map data/map_21x31_16h45m.txt --wl data/50g_60
 | 17×17（17h57m） | 600 nm | 預設 | mX:571-589, LocX2:606-610, LocX1:614-617, GS:633-638 | 51,58,247,284 | 12,1 |
 | 21×31（16h45m） | 600 nm | 預設 | mX:570-589, LocX2:610-613, LocX1:615-618, GS:627-631 | 9,76,97,343,423 | 12,7 |
 
+相關分析：`scripts/band_correlations.py` 讀一張或多張圖的 `band_intensity_<tag>.csv`，算兩種 Pearson r：
+
+- **相鄰相關**：左右、上下相鄰的兩點配成一對（每對一次），看地圖是不是連續的（雜訊 ≈ 0，連續的分佈接近 1）；
+- **波段間相關**：兩個波段在所有點上的 r，看是不是在同樣的地方亮（飽和光譜不算）。
+
+```bash
+python scripts/band_correlations.py \
+    --input 21x31_17h09m=outputs/bands_21x31_17h09m/band_intensity_21x31_17h09m.csv \
+    --input 17x17=outputs/bands_17x17/band_intensity_17x17.csv \
+    --input 21x31_16h45m=outputs/bands_21x31_16h45m/band_intensity_21x31_16h45m.csv
+```
+
+輸出 `outputs/correlations/`：Excel（總表用 CORREL 公式直接算自資料工作表，另附每張圖的強度和相鄰配對）、長格式 CSV、波段間相關矩陣圖。不附 p 值，因為相鄰的點彼此不獨立。
+
 `scripts/dr_gate_overview.py` 讀閘極電壓 DR 的表（第一欄能量，其他欄是各電壓的 DR），畫出 DR 對能量與電壓的圖、二次微分圖和切線圖，並列出每個電壓的吸收位置。圖的編號沿用分析時的編號，fig1–fig9、fig13–fig16 已不再使用；步驟編號同樣沿用，所以沒有 01、02、06–08。
 
 ## 方法
